@@ -16,15 +16,30 @@ DATA = {
         'сыр, ломтик': 1,
         'помидор, ломтик': 1,
     },
-    # можете добавить свои рецепты ;)
 }
 
-# Напишите ваш обработчик. Используйте DATA как источник данных
-# Результат - render(request, 'calculator/index.html', context)
-# В качестве контекста должен быть передан словарь с рецептом:
-# context = {
-#   'recipe': {
-#     'ингредиент1': количество1,
-#     'ингредиент2': количество2,
-#   }
-# }
+def recipe(request, dish):
+    # Получаем рецепт по названию
+    recipe_data = DATA.get(dish)
+
+    # Если рецепта нет — вернём пустой словарь
+    if not recipe_data:
+        recipe_data = {}
+
+    # Получаем servings (по умолчанию 1)
+    servings = int(request.GET.get('servings', 1))
+
+    # Умножаем ингредиенты на количество порций
+    scaled_recipe = {
+        ingredient: amount * servings
+        for ingredient, amount in recipe_data.items()
+    }
+
+    context = {
+        'recipe': scaled_recipe
+    }
+
+    return render(request, 'calculator/index.html', context)
+
+
+
